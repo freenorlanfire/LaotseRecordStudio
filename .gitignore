@@ -7,6 +7,17 @@ API keys/
 *api_key*
 *.key
 
+# Audio del artista: vive en Cloudinary (npm run music:upload), solo se versiona catalog.json
+frontend/public/music/**/*.mp3
+frontend/public/music/**/*.m4a
+frontend/public/music/**/*.aac
+frontend/public/music/**/*.wav
+frontend/public/music/**/*.ogg
+frontend/public/music/**/*.oga
+frontend/public/music/**/*.flac
+frontend/public/music/**/*.opus
+frontend/public/music/**/*.webm
+
 # Go
 /server
 *.exe

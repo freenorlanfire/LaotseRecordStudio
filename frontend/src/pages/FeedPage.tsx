@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, Play, Pause, Image, Music, Send, Trash2, Loader2 } from 'lucide-react'
-import { api, Post, CreatePostPayload } from '../lib/api'
+import { api, Post, CreatePostPayload, User } from '../lib/api'
 import { useAuthStore } from '../store/authStore'
 import { usePlayerStore } from '../store/playerStore'
 import { formatDistanceToNow } from 'date-fns'
@@ -190,7 +190,7 @@ export default function FeedPage() {
 
 interface PostCardProps {
   post: Post
-  currentUser: ReturnType<typeof useAuthStore>['user']
+  currentUser: User | null
   onLike: () => void
   onDelete: () => void
   onPlayAudio: () => void

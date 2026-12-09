@@ -1,0 +1,10 @@
+{
+  "tracks": {
+    "01 - Nombre del Tema.mp3": {
+      "title": "Nombre del Tema",
+      "album": "Debut",
+      "explicit": true,
+      "released_at": "2027-01-15"
+    }
+  }
+}

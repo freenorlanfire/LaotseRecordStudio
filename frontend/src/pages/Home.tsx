@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Play, ArrowRight, Music2, Radio, Gavel, Mic2 } from 'lucide-react'
 import { api, Track, Event } from '../lib/api'
 import { usePlayerStore } from '../store/playerStore'
+import { NORTHLAND, northlandTracks } from '../data/northland'
 
 const stagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.1 } } },
@@ -112,6 +113,9 @@ export default function Home() {
         </motion.div>
       </section>
 
+      {/* ── ARTISTA PRINCIPAL ────────────────────────────────── */}
+      <FeaturedArtist />
+
       {/* ── FEATURED TRACKS ──────────────────────────────────── */}
       {featuredTracks.length > 0 && (
         <section className="py-24 px-4 max-w-7xl mx-auto">
@@ -162,7 +166,6 @@ export default function Home() {
             {SERVICES.map(s => (
               <motion.div key={s.title} variants={stagger.item}
                 className="card-studio p-8 group transition-all duration-300 hover:-translate-y-1"
-                style={{ '--hover-border':'rgba(200,150,12,0.3)' } as React.CSSProperties}
                 onMouseEnter={e => (e.currentTarget.style.borderColor='rgba(200,150,12,0.3)')}
                 onMouseLeave={e => (e.currentTarget.style.borderColor='')}
               >
@@ -206,6 +209,49 @@ export default function Home() {
         </section>
       )}
     </div>
+  )
+}
+
+function FeaturedArtist() {
+  const { playQueue } = usePlayerStore()
+  const hasMusic = northlandTracks.length > 0
+  return (
+    <section className="relative overflow-hidden border-y border-studio-border">
+      <img src={NORTHLAND.images.banner} alt="" aria-hidden
+           className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-50" />
+      <img src={NORTHLAND.images.banner} alt={NORTHLAND.name}
+           className="absolute right-0 top-0 h-full w-full md:w-[60%] object-cover object-[30%_20%]"
+           style={{ maskImage: 'linear-gradient(to right, transparent, #000 40%)',
+                    WebkitMaskImage: 'linear-gradient(to right, transparent, #000 40%)' }} />
+      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" />
+
+      <div className="relative max-w-7xl mx-auto px-4 py-28 sm:py-36">
+        <motion.div initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.8 }} className="max-w-xl">
+          <p className="font-display text-xs tracking-[0.4em] uppercase mb-4" style={{ color: 'rgba(200,150,12,0.85)' }}>
+            Artista principal · Productor
+          </p>
+          <h2 className="font-black uppercase tracking-tighter text-white leading-[0.85] text-7xl sm:text-8xl"
+              style={{ textShadow: '0 0 50px rgba(120,80,255,0.35)' }}>
+            {NORTHLAND.name}
+          </h2>
+          <p className="text-white/60 text-lg mt-6 leading-relaxed">
+            El mismo que produce cada beat del sello. {NORTHLAND.compositions} composiciones de música {NORTHLAND.genre.toLowerCase()} esperando su momento.
+          </p>
+          <div className="flex flex-wrap gap-4 mt-10">
+            {hasMusic && (
+              <button onClick={() => playQueue(northlandTracks, 0)} className="btn-gold text-base px-8 py-3.5">
+                <Play size={18} className="fill-black" /> Escuchar
+              </button>
+            )}
+            <Link to="/northland" className={hasMusic ? 'btn-outline-gold text-base px-8 py-3.5' : 'btn-gold text-base px-8 py-3.5'}>
+              Ver artista <ArrowRight size={18} />
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </section>
   )
 }
 

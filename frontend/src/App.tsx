@@ -6,6 +6,7 @@ import FeedPage     from './pages/FeedPage'
 import CatalogPage  from './pages/CatalogPage'
 import EventsPage   from './pages/EventsPage'
 import ServicesPage from './pages/ServicesPage'
+import ArtistPage   from './pages/ArtistPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/"         element={<Home />}         />
+            <Route path="/northland" element={<ArtistPage />}  />
             <Route path="/feed"     element={<FeedPage />}     />
             <Route path="/catalog"  element={<CatalogPage />}  />
             <Route path="/events"   element={<EventsPage />}   />

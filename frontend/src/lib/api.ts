@@ -96,6 +96,7 @@ export interface Track {
   play_count: number
   released_at?: string
   created_at: string
+  explicit?: boolean
 }
 
 export interface Event {

@@ -1,5 +1,8 @@
-import { create } from 'zustand'
+﻿import { create } from 'zustand'
 import { Track, api } from '../lib/api'
+
+// Las pistas servidas desde public/music no existen en la BD: no se reportan.
+const reportPlay = (id?: string) => { if (id && !id.startsWith('local:')) api.tracks.play(id) }
 
 interface PlayerState {
   queue:          Track[]
@@ -36,12 +39,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const q = queue ?? [track]
     const idx = q.findIndex((t) => t.id === track.id)
     set({ queue: q, currentIndex: idx >= 0 ? idx : 0, isPlaying: true, currentTime: 0 })
-    api.tracks.play(track.id)
+    reportPlay(track.id)
   },
 
   playQueue: (queue, startIndex = 0) => {
     set({ queue, currentIndex: startIndex, isPlaying: true, currentTime: 0 })
-    if (queue[startIndex]) api.tracks.play(queue[startIndex].id)
+    reportPlay(queue[startIndex]?.id)
   },
 
   togglePlay: () => set((s) => ({ isPlaying: !s.isPlaying })),
@@ -51,7 +54,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     if (currentIndex < queue.length - 1) {
       const next = currentIndex + 1
       set({ currentIndex: next, isPlaying: true, currentTime: 0 })
-      api.tracks.play(queue[next].id)
+      reportPlay(queue[next].id)
     }
   },
 

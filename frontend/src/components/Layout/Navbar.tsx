@@ -8,6 +8,7 @@ import clsx from 'clsx'
 
 const LINKS = [
   { to: '/',         label: 'Inicio'    },
+  { to: '/northland', label: 'Northland' },
   { to: '/feed',     label: 'El Muro'   },
   { to: '/catalog',  label: 'Catálogo'  },
   { to: '/events',   label: 'Eventos'   },
