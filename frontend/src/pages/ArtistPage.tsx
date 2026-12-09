@@ -258,14 +258,15 @@ function TrackRow({ track, index, duration, active, playing, onPlay }: {
 }) {
   return (
     <div
-      onDoubleClick={onPlay}
+      onClick={onPlay}
+      role="button"
       className={clsx(
         'group grid grid-cols-[2.5rem_1fr_4rem] sm:grid-cols-[2.5rem_1fr_12rem_4rem] gap-4 items-center',
-        'px-4 py-2 rounded-lg transition-colors cursor-default',
+        'px-4 py-2 rounded-lg transition-colors cursor-pointer select-none',
         active ? 'bg-white/10' : 'hover:bg-white/5',
       )}
     >
-      <button onClick={onPlay} className="flex justify-end text-white/50 tabular-nums">
+      <button className="flex justify-end text-white/50 tabular-nums" aria-label={playing ? 'Pausar' : 'Reproducir'}>
         <span className={clsx('group-hover:hidden', active && 'hidden')}>{index + 1}</span>
         <span className={clsx('hidden group-hover:block', active && '!block')}>
           {playing

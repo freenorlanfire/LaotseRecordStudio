@@ -20,8 +20,10 @@ export function GlobalPlayer() {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !track) return
-    if (audio.src !== track.file_url) {
-      audio.src = track.file_url
+    // audio.src siempre es absoluta; file_url puede ser relativa (/music/...)
+    const wanted = new URL(track.file_url, window.location.href).href
+    if (audio.src !== wanted) {
+      audio.src = wanted
       audio.load()
     }
     if (isPlaying) audio.play().catch(() => {})
