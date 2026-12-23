@@ -17,6 +17,9 @@ frontend/public/music/**/*.oga
 frontend/public/music/**/*.flac
 frontend/public/music/**/*.opus
 frontend/public/music/**/*.webm
+frontend/public/music/**/*.mp4
+frontend/public/music/**/*.m4v
+frontend/public/music/**/*.mov
 
 # Go
 /server

@@ -97,6 +97,7 @@ export interface Track {
   released_at?: string
   created_at: string
   explicit?: boolean
+  kind?: 'official' | 'preview'
 }
 
 export interface Event {

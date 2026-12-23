@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Play, ArrowRight, Music2, Radio, Gavel, Mic2 } from 'lucide-react'
+import { Play, ArrowRight, Music2, Radio, Gavel, Mic2, Film } from 'lucide-react'
 import { api, Track, Event } from '../lib/api'
 import { usePlayerStore } from '../store/playerStore'
-import { NORTHLAND, northlandTracks } from '../data/northland'
+import { NORTHLAND, northlandTracks, officialTracks, featuredRelease, latestVideo } from '../data/northland'
 
 const stagger = {
   container: { hidden: {}, show: { transition: { staggerChildren: 0.1 } } },
@@ -232,24 +232,47 @@ function FeaturedArtist() {
           <p className="font-display text-xs tracking-[0.4em] uppercase mb-4" style={{ color: 'rgba(200,150,12,0.85)' }}>
             Artista principal · Productor
           </p>
-          <h2 className="font-black uppercase tracking-tighter text-white leading-[0.85] text-7xl sm:text-8xl"
+          <h2 className="font-black uppercase tracking-tighter text-white leading-[0.85] text-[15vw] sm:text-8xl"
               style={{ textShadow: '0 0 50px rgba(120,80,255,0.35)' }}>
             {NORTHLAND.name}
           </h2>
           <p className="text-white/60 text-lg mt-6 leading-relaxed">
-            El mismo que produce cada beat del sello. {NORTHLAND.compositions} composiciones de música {NORTHLAND.genre.toLowerCase()} esperando su momento.
+            El mismo que produce cada beat del sello.{' '}
+            {featuredRelease
+              ? <>Su primer single oficial, <b className="text-white">"{featuredRelease.title}"</b>, ya está aquí.</>
+              : <>{NORTHLAND.compositions} composiciones de música {NORTHLAND.genre.toLowerCase()} esperando su momento.</>}
           </p>
           <div className="flex flex-wrap gap-4 mt-10">
             {hasMusic && (
-              <button onClick={() => playQueue(northlandTracks, 0)} className="btn-gold text-base px-8 py-3.5">
-                <Play size={18} className="fill-black" /> Escuchar
+              <button onClick={() => playQueue(officialTracks.length ? officialTracks : northlandTracks, 0)} className="btn-gold text-base px-8 py-3.5">
+                <Play size={18} className="fill-black" /> {featuredRelease ? `Escuchar ${featuredRelease.title}` : 'Escuchar'}
               </button>
             )}
-            <Link to="/northland" className={hasMusic ? 'btn-outline-gold text-base px-8 py-3.5' : 'btn-gold text-base px-8 py-3.5'}>
+            {latestVideo && (
+              <Link to="/northland#videoclip" className="btn-outline-gold text-base px-8 py-3.5">
+                <Film size={18} /> Ver videoclip
+              </Link>
+            )}
+            <Link to="/northland" className={hasMusic ? 'text-white/70 hover:text-white inline-flex items-center gap-2 px-2 py-3.5' : 'btn-gold text-base px-8 py-3.5'}>
               Ver artista <ArrowRight size={18} />
             </Link>
           </div>
         </motion.div>
+
+        {featuredRelease && (
+          <motion.div
+            initial={{ opacity: 0, y: 40, rotate: -4 }} whileInView={{ opacity: 1, y: 0, rotate: -3 }}
+            viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.9, delay: 0.2 }}
+            className="hidden lg:block absolute right-10 xl:right-20 top-1/2 -translate-y-1/2 w-72 xl:w-80"
+          >
+            <img src={featuredRelease.cover_url} alt={featuredRelease.title}
+                 className="w-full aspect-square object-cover rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.9)] ring-1 ring-white/15" />
+            <span className="absolute -top-3 -left-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest text-black"
+                  style={{ background: '#C8960C' }}>
+              Nuevo single
+            </span>
+          </motion.div>
+        )}
       </div>
     </section>
   )

@@ -71,6 +71,22 @@
     box-shadow: 0 0 0 2px rgba(200,150,12,0.1);
   }
 
+  /* Barras de progreso y volumen del reproductor */
+  .player-range {
+    -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 9999px; cursor: pointer; outline: none;
+    background: linear-gradient(to right, #fff var(--pct, 0%), rgba(255,255,255,0.15) var(--pct, 0%));
+  }
+  .player-range:hover {
+    background: linear-gradient(to right, #C8960C var(--pct, 0%), rgba(255,255,255,0.15) var(--pct, 0%));
+  }
+  .player-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; opacity: 0; transition: opacity .15s;
+  }
+  .player-range:hover::-webkit-slider-thumb, .player-range:focus-visible::-webkit-slider-thumb { opacity: 1; }
+  .player-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+
   .waveform-bar {
     @apply w-0.5 rounded-full origin-bottom;
     background: #C8960C;

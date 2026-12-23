@@ -20,7 +20,8 @@ import { fileURLToPath } from 'node:url'
 const HERE      = path.dirname(fileURLToPath(import.meta.url))
 const MUSIC_DIR = path.resolve(HERE, '..', 'public', 'music')
 const ROOT_ENV  = path.resolve(HERE, '..', '..', '.env')
-const AUDIO_EXT = ['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.flac', '.webm', '.opus']
+const AUDIO_EXT = ['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.flac', '.opus']
+const VIDEO_EXT = ['.mp4', '.m4v', '.mov', '.webm']
 const IMAGE_EXT = ['.jpg', '.jpeg', '.png', '.webp']
 const DRY_RUN   = process.argv.includes('--dry-run')
 
@@ -81,29 +82,35 @@ for (const artist of fs.readdirSync(MUSIC_DIR, { withFileTypes: true }).filter(d
   const catalogFile = path.join(dir, 'catalog.json')
   const catalog     = fs.existsSync(catalogFile) ? JSON.parse(fs.readFileSync(catalogFile, 'utf8')) : {}
   catalog.tracks ??= {}
+  catalog.videos ??= {}
 
-  const files = fs.readdirSync(dir)
-  const audio = files.filter(f => AUDIO_EXT.includes(path.extname(f).toLowerCase()))
+  const files  = fs.readdirSync(dir)
   const folder = `laotse/artists/${artist}`
+  const media  = [
+    ...files.filter(f => AUDIO_EXT.includes(path.extname(f).toLowerCase())).map(f => ({ file: f, section: 'tracks', imageKey: 'cover',  suffix: 'cover' })),
+    ...files.filter(f => VIDEO_EXT.includes(path.extname(f).toLowerCase())).map(f => ({ file: f, section: 'videos', imageKey: 'poster', suffix: 'poster' })),
+  ]
 
-  for (const file of audio) {
-    const entry = (catalog.tracks[file] ??= {})
+  for (const { file, section, imageKey, suffix } of media) {
+    const entry = (catalog[section][file] ??= {})
     const base  = path.basename(file, path.extname(file))
-    const cover = files.find(f => IMAGE_EXT.includes(path.extname(f).toLowerCase()) &&
+    const image = files.find(f => IMAGE_EXT.includes(path.extname(f).toLowerCase()) &&
                                   path.basename(f, path.extname(f)).toLowerCase() === base.toLowerCase())
 
-    const needsAudio = !entry.url
-    const needsCover = cover && !(entry.cover && /^https?:\/\//.test(entry.cover))
-    if (!needsAudio && !needsCover) continue
+    const needsMedia = !entry.url
+    const needsImage = image && !(entry[imageKey] && /^https?:\/\//.test(entry[imageKey]))
+    if (!needsMedia && !needsImage) continue
 
-    console.log(`${DRY_RUN ? '·' : '↑'} ${artist}/${file}${needsCover ? `  (+ portada ${cover})` : ''}`)
+    const mb = (fs.statSync(path.join(dir, file)).size / 1048576).toFixed(1)
+    console.log(`${DRY_RUN ? '·' : '↑'} ${artist}/${file} (${mb} MB)${needsImage ? `  (+ ${suffix} ${image})` : ''}`)
     if (DRY_RUN) continue
 
     try {
-      if (needsAudio) entry.url   = await upload(path.join(dir, file),  { resourceType: 'video', folder, publicId: slug(base) })
-      if (needsCover) entry.cover = await upload(path.join(dir, cover), { resourceType: 'image', folder, publicId: `${slug(base)}-cover` })
+      // Cloudinary guarda audio y video bajo resource_type "video"
+      if (needsMedia) entry.url        = await upload(path.join(dir, file),  { resourceType: 'video', folder, publicId: slug(base) })
+      if (needsImage) entry[imageKey]  = await upload(path.join(dir, image), { resourceType: 'image', folder, publicId: `${slug(base)}-${suffix}` })
       uploaded++
-      // guardar tras cada tema: si algo falla a mitad, no se pierde lo ya subido
+      // guardar tras cada archivo: si algo falla a mitad, no se pierde lo ya subido
       fs.writeFileSync(catalogFile, JSON.stringify(catalog, null, 2) + '\n')
     } catch (e) {
       failed++
